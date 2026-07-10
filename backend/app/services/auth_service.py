@@ -1,47 +1,32 @@
-from fastapi import HTTPException
-from sqlalchemy.orm import Session
-
 from app.crud.user import create_user, get_user_by_email
-from app.schemas.user import UserCreate
+from app.core.security import verify_password, create_access_token
 
 
-def register_user(db: Session, user: UserCreate):
-    existing_user = get_user_by_email(db, user.email)
-
-    if existing_user:
-        raise HTTPException(
-            status_code=400,
-            detail="Email already registered"
-        )
-
+def register_user(db, user):
     return create_user(db, user)
 
-from app.core.security import verify_password, create_access_token
-from app.schemas.auth import LoginRequest
 
-
-def login_user(db: Session, login_data: LoginRequest):
-
-    user = get_user_by_email(db, login_data.email)
+def login_user(db, email: str, password: str):
+    user = get_user_by_email(db, email)
 
     if not user:
-        raise HTTPException(
-            status_code=401,
-            detail="Invalid email or password"
-        )
+        return None
 
-    if not verify_password(login_data.password, user.password):
-        raise HTTPException(
-            status_code=401,
-            detail="Invalid email or password"
-        )
+    if not verify_password(password, user.password):
+        return None
 
     access_token = create_access_token(
-        data={"sub": user.email}
+        data={
+            "sub": user.email
+        }
     )
 
     return {
         "access_token": access_token,
         "token_type": "bearer",
-        "user": user
+        "user": {
+            "id": user.id,
+            "full_name": user.full_name,
+            "email": user.email
+        }
     }

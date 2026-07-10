@@ -1,26 +1,25 @@
 from fastapi import FastAPI
-from sqlalchemy import text
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.router import api_router
-from app.database.database import engine
 
 app = FastAPI(
     title="Job Recommendation Assistant API"
 )
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(api_router)
+
 
 @app.get("/")
 def home():
     return {"message": "Job Recommendation Assistant API"}
-
-
-@app.get("/test-db")
-def test_db():
-    with engine.connect() as connection:
-        result = connection.execute(text("SELECT version();"))
-        version = result.scalar()
-
-    return {"database": version}
-
-
-app.include_router(api_router)
