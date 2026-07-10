@@ -1,9 +1,12 @@
 from fastapi import FastAPI
 from sqlalchemy import text
 
+from app.api.router import api_router
 from app.database.database import engine
 
-app = FastAPI()
+app = FastAPI(
+    title="Job Recommendation Assistant API"
+)
 
 
 @app.get("/")
@@ -18,3 +21,6 @@ def test_db():
         version = result.scalar()
 
     return {"database": version}
+
+
+app.include_router(api_router)
