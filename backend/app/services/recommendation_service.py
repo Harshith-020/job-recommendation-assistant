@@ -10,7 +10,7 @@ import os
 has_sentence_transformers = False
 model = None
 
-LOW_MEMORY_MODE = os.getenv("LOW_MEMORY_MODE", "false").lower() == "true"
+LOW_MEMORY_MODE = os.getenv("LOW_MEMORY_MODE", "false").lower() == "true" or os.getenv("RENDER") == "true"
 
 if not LOW_MEMORY_MODE:
     try:
