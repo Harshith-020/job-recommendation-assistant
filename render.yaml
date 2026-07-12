@@ -8,6 +8,8 @@ services:
     envVars:
       - key: DATABASE_URL
         value: sqlite:///./jobs.db
+      - key: LOW_MEMORY_MODE
+        value: "true"
       - key: SECRET_KEY
         value: job_recommendation_assistant_secret_key
       - key: ALGORITHM

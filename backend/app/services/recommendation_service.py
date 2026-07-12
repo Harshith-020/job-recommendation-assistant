@@ -4,18 +4,25 @@ from app.crud.resume import get_user_resume
 from app.crud.job import get_jobs
 from app.crud.recommendation import clear_user_recommendations, save_recommendation
 
+import os
+
 # Dual-mode similarity engine
 has_sentence_transformers = False
 model = None
 
-try:
-    from sentence_transformers import SentenceTransformer
-    # Load small and efficient model for semantic analysis
-    model = SentenceTransformer("all-MiniLM-L6-v2")
-    has_sentence_transformers = True
-    print("SentenceTransformers model 'all-MiniLM-L6-v2' loaded successfully.")
-except Exception as e:
-    print("SentenceTransformers failed to load, falling back to TF-IDF:", e)
+LOW_MEMORY_MODE = os.getenv("LOW_MEMORY_MODE", "false").lower() == "true"
+
+if not LOW_MEMORY_MODE:
+    try:
+        from sentence_transformers import SentenceTransformer
+        # Load small and efficient model for semantic analysis
+        model = SentenceTransformer("all-MiniLM-L6-v2")
+        has_sentence_transformers = True
+        print("SentenceTransformers model 'all-MiniLM-L6-v2' loaded successfully.")
+    except Exception as e:
+        print("SentenceTransformers failed to load, falling back to TF-IDF:", e)
+else:
+    print("LOW_MEMORY_MODE is active. Skipping SentenceTransformers to conserve memory.")
 
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
