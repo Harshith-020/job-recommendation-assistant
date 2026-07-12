@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useNavigate, Link as RouterLink } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { useNavigate, Link as RouterLink, useSearchParams } from "react-router-dom";
 import {
     Container,
     Box,
@@ -16,6 +16,9 @@ import { register } from "../services/authService";
 
 export default function Register() {
     const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
+    const roleParam = searchParams.get("role") || "candidate";
+
     const [fullName, setFullName] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -24,6 +27,38 @@ export default function Register() {
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
     const [loading, setLoading] = useState(false);
+
+    useEffect(() => {
+        if (roleParam === "candidate" || roleParam === "recruiter" || roleParam === "admin") {
+            setRole(roleParam);
+        }
+    }, [roleParam]);
+
+    const roleConfig: Record<string, { title: string, desc: string, bg: string, btnBg: string, hoverBg: string }> = {
+        candidate: {
+            title: "Candidate Registration",
+            desc: "Create an account to match your resume & find jobs",
+            bg: "linear-gradient(135deg, #6366f1 0%, #a855f7 100%)",
+            btnBg: "#6366f1",
+            hoverBg: "#4f46e5"
+        },
+        recruiter: {
+            title: "Recruiter Registration",
+            desc: "Create an account to post job openings & search talent",
+            bg: "linear-gradient(135deg, #14b8a6 0%, #0d9488 100%)",
+            btnBg: "#14b8a6",
+            hoverBg: "#0d9488"
+        },
+        admin: {
+            title: "Admin Registration",
+            desc: "Create an administrator account",
+            bg: "linear-gradient(135deg, #334155 0%, #1e293b 100%)",
+            btnBg: "#475569",
+            hoverBg: "#334155"
+        }
+    };
+
+    const config = roleConfig[role] || roleConfig.candidate;
 
     const handleRegister = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -53,7 +88,7 @@ export default function Register() {
             });
             setSuccess("Registration successful! Redirecting to login...");
             setTimeout(() => {
-                navigate("/login");
+                navigate(`/login?role=${role}`);
             }, 2000);
         } catch (err: any) {
             console.error(err);
@@ -72,8 +107,9 @@ export default function Register() {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                background: "linear-gradient(135deg, #6366f1 0%, #14b8a6 100%)",
+                background: config.bg,
                 py: 4,
+                transition: "all 0.5s ease-in-out"
             }}
         >
             <Container maxWidth="xs">
@@ -93,15 +129,16 @@ export default function Register() {
                                 component="h1"
                                 sx={{
                                     fontWeight: 800,
-                                    color: "#6366f1",
+                                    color: config.btnBg,
                                     letterSpacing: "-0.5px",
                                     mb: 1,
+                                    fontSize: "24px"
                                 }}
                             >
-                                Get Started
+                                {config.title}
                             </Typography>
                             <Typography variant="body2" color="text.secondary">
-                                Create an account to explore matching jobs
+                                {config.desc}
                             </Typography>
                         </Box>
 
@@ -136,25 +173,6 @@ export default function Register() {
                                 sx={{ mb: 2, "& .MuiOutlinedInput-root": { borderRadius: "10px" } }}
                                 placeholder="john@example.com"
                             />
-                            
-                            {/* Role Select Dropdown */}
-                            <TextField
-                                select
-                                fullWidth
-                                label="Register As"
-                                value={role}
-                                onChange={(e) => setRole(e.target.value)}
-                                sx={{ mb: 2, "& .MuiOutlinedInput-root": { borderRadius: "10px" } }}
-                                slotProps={{
-                                    select: {
-                                        native: true,
-                                    }
-                                }}
-                            >
-                                <option value="candidate">Candidate (Job Seeker)</option>
-                                <option value="recruiter">Recruiter (Employer)</option>
-                                <option value="admin">Administrator</option>
-                            </TextField>
 
                             <TextField
                                 fullWidth
@@ -186,10 +204,10 @@ export default function Register() {
                                     fontWeight: 600,
                                     textTransform: "none",
                                     borderRadius: "10px",
-                                    backgroundColor: "#6366f1",
+                                    backgroundColor: config.btnBg,
                                     boxShadow: "0 4px 15px rgba(99, 102, 241, 0.2)",
                                     "&:hover": {
-                                        backgroundColor: "#4f46e5",
+                                        backgroundColor: config.hoverBg,
                                     },
                                 }}
                             >
@@ -206,9 +224,9 @@ export default function Register() {
                                 Already have an account?{" "}
                                 <Link
                                     component={RouterLink}
-                                    to="/login"
+                                    to={`/login?role=${role}`}
                                     sx={{
-                                        color: "#6366f1",
+                                        color: config.btnBg,
                                         fontWeight: 600,
                                         textDecoration: "none",
                                         "&:hover": { textDecoration: "underline" },
@@ -217,6 +235,20 @@ export default function Register() {
                                     Log In
                                 </Link>
                             </Typography>
+                        </Box>
+                        <Box sx={{ mt: 2, textAlign: "center" }}>
+                            <Link
+                                component={RouterLink}
+                                to="/"
+                                sx={{
+                                    color: "#64748b",
+                                    fontSize: "13px",
+                                    textDecoration: "none",
+                                    "&:hover": { textDecoration: "underline" }
+                                }}
+                            >
+                                ← Back to Portals
+                            </Link>
                         </Box>
                     </CardContent>
                 </Card>

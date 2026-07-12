@@ -82,3 +82,19 @@ def get_my_resume(
     if not resume:
         raise HTTPException(status_code=404, detail="No resume uploaded yet.")
     return resume
+
+@router.get("/user/{user_id}", response_model=ResumeResponse)
+def get_candidate_resume(
+    user_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    if current_user.role not in ["recruiter", "admin"]:
+        raise HTTPException(
+            status_code=403,
+            detail="Only recruiters and administrators can view candidate resumes."
+        )
+    resume = get_user_resume(db, user_id)
+    if not resume:
+        raise HTTPException(status_code=404, detail="No resume uploaded by this candidate.")
+    return resume

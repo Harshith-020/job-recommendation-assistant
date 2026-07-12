@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, Link as RouterLink } from "react-router-dom";
+import { useNavigate, Link as RouterLink, useSearchParams } from "react-router-dom";
 import {
     Container,
     Box,
@@ -16,10 +16,39 @@ import { login } from "../services/authService";
 
 export default function Login() {
     const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
+    const roleParam = searchParams.get("role") || "candidate";
+
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
+
+    const roleConfig: Record<string, { title: string, desc: string, bg: string, btnBg: string, hoverBg: string }> = {
+        candidate: {
+            title: "Candidate Access",
+            desc: "Access your matched jobs & track applications",
+            bg: "linear-gradient(135deg, #6366f1 0%, #a855f7 100%)",
+            btnBg: "#6366f1",
+            hoverBg: "#4f46e5"
+        },
+        recruiter: {
+            title: "Recruiter Access",
+            desc: "Manage candidate resumes & post openings",
+            bg: "linear-gradient(135deg, #14b8a6 0%, #0d9488 100%)",
+            btnBg: "#14b8a6",
+            hoverBg: "#0d9488"
+        },
+        admin: {
+            title: "Administrator Access",
+            desc: "Access system dashboards & data directory",
+            bg: "linear-gradient(135deg, #334155 0%, #1e293b 100%)",
+            btnBg: "#475569",
+            hoverBg: "#334155"
+        }
+    };
+
+    const config = roleConfig[roleParam] || roleConfig.candidate;
 
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -51,8 +80,9 @@ export default function Login() {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                background: "linear-gradient(135deg, #6366f1 0%, #14b8a6 100%)",
+                background: config.bg,
                 py: 4,
+                transition: "all 0.5s ease-in-out"
             }}
         >
             <Container maxWidth="xs">
@@ -73,15 +103,16 @@ export default function Login() {
                                 component="h1"
                                 sx={{
                                     fontWeight: 800,
-                                    color: "#6366f1",
+                                    color: config.btnBg,
                                     letterSpacing: "-0.5px",
                                     mb: 1,
+                                    fontSize: "26px"
                                 }}
                             >
-                                Welcome Back
+                                {config.title}
                             </Typography>
                             <Typography variant="body2" color="text.secondary">
-                                Sign in to check your job recommendations
+                                {config.desc}
                             </Typography>
                         </Box>
 
@@ -122,10 +153,10 @@ export default function Login() {
                                     fontWeight: 600,
                                     textTransform: "none",
                                     borderRadius: "10px",
-                                    backgroundColor: "#6366f1",
+                                    backgroundColor: config.btnBg,
                                     boxShadow: "0 4px 15px rgba(99, 102, 241, 0.2)",
                                     "&:hover": {
-                                        backgroundColor: "#4f46e5",
+                                        backgroundColor: config.hoverBg,
                                     },
                                 }}
                             >
@@ -137,22 +168,38 @@ export default function Login() {
                             </Button>
                         </form>
 
-                        <Box sx={{ mt: 3, textAlign: "center" }}>
-                            <Typography variant="body2" color="text.secondary">
-                                Don't have an account?{" "}
-                                <Link
-                                    component={RouterLink}
-                                    to="/register"
-                                    sx={{
-                                        color: "#6366f1",
-                                        fontWeight: 600,
-                                        textDecoration: "none",
-                                        "&:hover": { textDecoration: "underline" },
-                                    }}
-                                >
-                                    Sign Up
-                                </Link>
-                            </Typography>
+                        {roleParam !== "admin" && (
+                            <Box sx={{ mt: 3, textAlign: "center" }}>
+                                <Typography variant="body2" color="text.secondary">
+                                    Don't have an account?{" "}
+                                    <Link
+                                        component={RouterLink}
+                                        to={`/register?role=${roleParam}`}
+                                        sx={{
+                                            color: config.btnBg,
+                                            fontWeight: 600,
+                                            textDecoration: "none",
+                                            "&:hover": { textDecoration: "underline" },
+                                        }}
+                                    >
+                                        Sign Up
+                                    </Link>
+                                </Typography>
+                            </Box>
+                        )}
+                        <Box sx={{ mt: 2, textAlign: "center" }}>
+                            <Link
+                                component={RouterLink}
+                                to="/"
+                                sx={{
+                                    color: "#64748b",
+                                    fontSize: "13px",
+                                    textDecoration: "none",
+                                    "&:hover": { textDecoration: "underline" }
+                                }}
+                            >
+                                ← Back to Portals
+                            </Link>
                         </Box>
                     </CardContent>
                 </Card>

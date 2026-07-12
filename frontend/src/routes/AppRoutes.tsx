@@ -7,13 +7,14 @@ import Resume from "../pages/Resume";
 import Jobs from "../pages/Jobs";
 import Recommendations from "../pages/Recommendations";
 import Profile from "../pages/Profile";
+import Landing from "../pages/Landing";
 import ProtectedRoute from "../components/ProtectedRoute";
 
 export default function AppRoutes() {
     return (
         <BrowserRouter>
             <Routes>
-                <Route path="/" element={<Navigate to="/dashboard" replace />} />
+                <Route path="/" element={<Landing />} />
                 <Route path="/login" element={<Login />} />
                 <Route path="/register" element={<Register />} />
                 
@@ -26,7 +27,7 @@ export default function AppRoutes() {
                     <Route path="/profile" element={<Profile />} />
                 </Route>
                 
-                <Route path="*" element={<Navigate to="/dashboard" replace />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
         </BrowserRouter>
     );

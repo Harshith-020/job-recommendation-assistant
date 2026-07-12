@@ -16,3 +16,8 @@ export const getMyResume = async () => {
     const response = await api.get("/resumes/me");
     return response.data;
 };
+
+export const getCandidateResume = async (userId: number) => {
+    const response = await api.get(`/resumes/user/${userId}`);
+    return response.data;
+};

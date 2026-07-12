@@ -15,3 +15,13 @@ export const updateProfile = async (data: UserUpdateData) => {
     const response = await api.put("/users/me", data);
     return response.data;
 };
+
+export const listUsers = async () => {
+    const response = await api.get("/users/");
+    return response.data;
+};
+
+export const getSystemStats = async () => {
+    const response = await api.get("/users/stats");
+    return response.data;
+};

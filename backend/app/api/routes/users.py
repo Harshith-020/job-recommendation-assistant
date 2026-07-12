@@ -40,3 +40,42 @@ def update_me(
     db.commit()
     db.refresh(current_user)
     return current_user
+
+from typing import List
+from app.models.job import Job
+from app.models.application import Application
+
+@router.get("/", response_model=List[UserResponse])
+def list_users(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    if current_user.role != "admin":
+        raise HTTPException(
+            status_code=403,
+            detail="Only administrators can list users."
+        )
+    return db.query(User).all()
+
+@router.get("/stats")
+def get_system_stats(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    if current_user.role != "admin":
+        raise HTTPException(
+            status_code=403,
+            detail="Only administrators can access system stats."
+        )
+    
+    candidates_count = db.query(User).filter(User.role == "candidate").count()
+    recruiters_count = db.query(User).filter(User.role == "recruiter").count()
+    jobs_count = db.query(Job).count()
+    applications_count = db.query(Application).count()
+    
+    return {
+        "candidates": candidates_count,
+        "recruiters": recruiters_count,
+        "jobs": jobs_count,
+        "applications": applications_count
+    }
