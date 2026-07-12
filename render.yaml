@@ -1,9 +1,10 @@
 services:
   # 1. Frontend Static Website Service
-  - type: static
+  - type: web
     name: job-rec-frontend-harshith
+    runtime: static
     buildCommand: cd frontend && npm install && npm run build
-    publishDir: frontend/dist
+    staticPublishPath: ./frontend/dist
     routes:
       - type: rewrite
         source: /*
