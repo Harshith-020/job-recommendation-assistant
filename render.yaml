@@ -1,0 +1,51 @@
+services:
+  # 1. Frontend Static Website Service
+  - type: web
+    name: job-rec-frontend-harshith
+    runtime: static
+    buildCommand: cd frontend && npm install && npm run build
+    publishPath: frontend/dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        value: https://job-rec-backend-harshith.onrender.com
+
+  # 2. FastAPI Backend Python Web Service
+  - type: web
+    name: job-rec-backend-harshith
+    runtime: python
+    buildCommand: cd backend && pip install -r requirements.txt
+    startCommand: cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: DATABASE_HOST
+        fromDatabase:
+          name: job-rec-db-harshith
+          property: host
+      - key: DATABASE_PORT
+        value: "5432"
+      - key: DATABASE_NAME
+        fromDatabase:
+          name: job-rec-db-harshith
+          property: database
+      - key: DATABASE_USER
+        fromDatabase:
+          name: job-rec-db-harshith
+          property: user
+      - key: DATABASE_PASSWORD
+        fromDatabase:
+          name: job-rec-db-harshith
+          property: password
+      - key: SECRET_KEY
+        value: job_recommendation_assistant_secret_key
+      - key: ALGORITHM
+        value: HS256
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "30"
+
+# 3. PostgreSQL Database Service
+databases:
+  - name: job-rec-db-harshith
+    plan: free
