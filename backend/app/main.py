@@ -9,6 +9,7 @@ from app.models.user import User
 from app.models.resume import Resume
 from app.models.job import Job
 from app.models.recommendation import Recommendation
+from app.models.application import Application
 
 # Create database tables automatically
 Base.metadata.create_all(bind=engine)

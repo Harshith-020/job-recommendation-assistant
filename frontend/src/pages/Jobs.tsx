@@ -25,9 +25,11 @@ import BusinessCenterIcon from "@mui/icons-material/BusinessCenter";
 import Navbar from "../components/Navbar";
 import Sidebar from "../components/Sidebar";
 import { getJobs, createJob } from "../services/jobService";
+import { applyToJob, getApplications } from "../services/applicationService";
 
 export default function Jobs() {
     const [jobs, setJobs] = useState<any[]>([]);
+    const [appliedJobIds, setAppliedJobIds] = useState<number[]>([]);
     const [loading, setLoading] = useState(true);
     const [open, setOpen] = useState(false);
     
@@ -53,6 +55,11 @@ export default function Jobs() {
         try {
             const data = await getJobs();
             setJobs(data);
+            
+            if (userRole === "candidate") {
+                const apps = await getApplications();
+                setAppliedJobIds(apps.map((app: any) => app.job_id));
+            }
         } catch (e) {
             console.error(e);
         } finally {
@@ -63,6 +70,18 @@ export default function Jobs() {
     useEffect(() => {
         fetchJobsList();
     }, []);
+
+    const handleApply = async (jobId: number) => {
+        try {
+            await applyToJob(jobId);
+            setAppliedJobIds(prev => [...prev, jobId]);
+            setMessage("Application submitted successfully!");
+            setTimeout(() => setMessage(""), 3000);
+        } catch (err: any) {
+            setError(err.response?.data?.detail || "Failed to submit application.");
+            setTimeout(() => setError(""), 3000);
+        }
+    };
 
     const handleOpen = () => {
         setOpen(true);
@@ -143,6 +162,7 @@ export default function Jobs() {
                 </Box>
 
                 {message && <Alert severity="success" sx={{ mb: 3, borderRadius: "12px" }}>{message}</Alert>}
+                {error && <Alert severity="error" sx={{ mb: 3, borderRadius: "12px" }}>{error}</Alert>}
 
                 {loading ? (
                     <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
@@ -155,7 +175,7 @@ export default function Jobs() {
                                 <Paper sx={{ p: 6, textAlign: "center", borderRadius: "20px", border: "1px solid rgba(226, 232, 240, 0.8)" }}>
                                     <BusinessCenterIcon sx={{ fontSize: 48, color: "#6366f1", mb: 2, opacity: 0.5 }} />
                                     <Typography variant="h6" color="text.secondary" sx={{ fontWeight: 600 }}>
-                                        No job postings found. Click "Add Job Post" to create one.
+                                        No job postings found.
                                     </Typography>
                                 </Paper>
                             </Grid>
@@ -173,7 +193,7 @@ export default function Jobs() {
                                                         {job.company}
                                                     </Typography>
                                                 </Box>
-                                                <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
+                                                <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", alignItems: "center" }}>
                                                     {job.location && (
                                                         <Chip icon={<LocationOnIcon sx={{ color: "#475569" }} />} label={job.location} variant="outlined" size="small" sx={{ borderRadius: "8px", fontWeight: 500 }} />
                                                     )}
@@ -197,6 +217,24 @@ export default function Jobs() {
                                                             <Chip key={req} label={req.trim()} size="small" sx={{ backgroundColor: "#f1f5f9", color: "#334155", borderRadius: "6px", fontWeight: 500 }} />
                                                         ))}
                                                     </Box>
+                                                </Box>
+                                            )}
+
+                                            {/* Candidate Apply Action */}
+                                            {userRole === "candidate" && (
+                                                <Box sx={{ mt: 3, display: "flex", justifyContent: "flex-end" }}>
+                                                    {appliedJobIds.includes(job.id) ? (
+                                                        <Chip label="Applied" color="success" sx={{ borderRadius: "8px", fontWeight: 600, px: 1.5, py: 2 }} />
+                                                    ) : (
+                                                        <Button
+                                                            variant="contained"
+                                                            color="primary"
+                                                            onClick={() => handleApply(job.id)}
+                                                            sx={{ borderRadius: "10px", textTransform: "none", px: 3, fontWeight: 600 }}
+                                                        >
+                                                            Apply Now
+                                                        </Button>
+                                                    )}
                                                 </Box>
                                             )}
                                         </CardContent>
