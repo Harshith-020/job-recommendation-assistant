@@ -16,6 +16,7 @@ def create_user(db: Session, user: UserCreate):
         full_name=user.full_name,
         email=user.email,
         password=hashed_password,
+        role=user.role if user.role else "candidate"
     )
 
     db.add(db_user)
@@ -23,7 +24,3 @@ def create_user(db: Session, user: UserCreate):
     db.refresh(db_user)
 
     return db_user
-
-
-def get_user_by_email(db, email: str):
-    return db.query(User).filter(User.email == email).first()

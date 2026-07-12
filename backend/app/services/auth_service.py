@@ -1,8 +1,15 @@
+from fastapi import HTTPException
 from app.crud.user import create_user, get_user_by_email
 from app.core.security import verify_password, create_access_token
 
 
 def register_user(db, user):
+    db_user = get_user_by_email(db, user.email)
+    if db_user:
+        raise HTTPException(
+            status_code=400,
+            detail="Email already registered"
+        )
     return create_user(db, user)
 
 
@@ -27,6 +34,7 @@ def login_user(db, email: str, password: str):
         "user": {
             "id": user.id,
             "full_name": user.full_name,
-            "email": user.email
+            "email": user.email,
+            "role": user.role
         }
     }
