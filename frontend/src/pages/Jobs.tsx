@@ -221,7 +221,7 @@ export default function Jobs() {
                                             )}
 
                                             {/* Candidate Apply Action */}
-                                            {userRole === "candidate" && (
+                                            {(userRole === "candidate" || userRole === "admin") && (
                                                 <Box sx={{ mt: 3, display: "flex", justifyContent: "flex-end" }}>
                                                     {appliedJobIds.includes(job.id) ? (
                                                         <Chip label="Applied" color="success" sx={{ borderRadius: "8px", fontWeight: 600, px: 1.5, py: 2 }} />
