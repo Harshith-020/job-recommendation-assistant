@@ -17,13 +17,14 @@ app = FastAPI(
     title="Job Recommendation Assistant API"
 )
 
-# Allow origins including localhost, 127.0.0.1, etc.
+# Allow origins including localhost, vercel deployments, etc.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://localhost:5173",
         "http://127.0.0.1:5173",
     ],
+    allow_origin_regex="https://.*\\.vercel\\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
