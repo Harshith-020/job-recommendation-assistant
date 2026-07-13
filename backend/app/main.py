@@ -39,6 +39,25 @@ def startup_event():
     # Seed sample jobs if empty
     db = SessionLocal()
     try:
+        # Seed or update admin user
+        from app.core.security import hash_password
+        admin_user = db.query(User).filter(User.email == "admin@gmail.com").first()
+        if admin_user:
+            admin_user.password = hash_password("admin123")
+            admin_user.role = "admin"
+            db.commit()
+            print("Successfully updated admin credentials.")
+        else:
+            new_admin = User(
+                full_name="Administrator",
+                email="admin@gmail.com",
+                password=hash_password("admin123"),
+                role="admin"
+            )
+            db.add(new_admin)
+            db.commit()
+            print("Successfully seeded admin user.")
+
         if db.query(Job).count() == 0:
             sample_jobs = [
                 Job(
